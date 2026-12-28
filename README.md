@@ -11,6 +11,7 @@
 
 <p>
   <a href="#how-it-fits-together"><b>Architecture</b></a> ·
+  <a href="#repository-structure"><b>Structure</b></a> ·
   <a href="#results"><b>Results</b></a> ·
   <a href="#run-it-locally"><b>Run locally</b></a> ·
   <a href="#credits"><b>Credits</b></a>
@@ -26,7 +27,18 @@ phone.** It is built for India's ASHA and ANM workers, who visit patients at hom
 - **Small and quick:** a 1.6 MB grader, about 1.1 s per photo on a Galaxy F14 without a GPU.
 - **Hindi and English** throughout.
 
-<img src="docs/app.jpg" alt="Three app screens: a new screening, a result reading Refer urgently, and a result reading No referable retinopathy" width="100%">
+<table>
+  <tr>
+    <td width="33%"><img src="docs/app-new-screening.webp" alt="New screening: patient details, which eye, and tips for a good photo" width="100%"></td>
+    <td width="33%"><img src="docs/app-refer.webp" alt="Result: refer urgently, with the attention map over the retina" width="100%"></td>
+    <td width="33%"><img src="docs/app-healthy.webp" alt="Result: no referable retinopathy, routine follow-up in 12 months" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>New screening</b></sub></td>
+    <td align="center"><sub><b>An eye to refer</b></sub></td>
+    <td align="center"><sub><b>A healthy eye</b></sub></td>
+  </tr>
+</table>
 
 > [!IMPORTANT]
 > A research prototype and screening aid, not a diagnosis. It has been tested on public datasets, not yet on photos from
@@ -36,24 +48,58 @@ phone.** It is built for India's ASHA and ANM workers, who visit patients at hom
 
 ```mermaid
 flowchart LR
-  A[Two photos<br/>per eye] --> B[Crop and<br/>quality check]
-  B -->|unusable| A
-  B --> C[Match camera style<br/>Fourier adaptation]
-  C --> D[MobileNetV3-Small<br/>CORAL head, INT8]
-  D --> E[Average over photos<br/>and mirror images]
-  E --> F{Refer, retake<br/>or rescreen}
+  subgraph Data["Data (not in this repo)"]
+    D1[EyePACS · APTOS · IDRiD]
+    D2[mBRSET]
+    D3[EyeQ quality labels]
+  end
+  subgraph Train["ml/train · Kaggle GPU"]
+    P[prep_desktop · prep_mbrset] --> T[train.py<br/>FDA + CORAL + INT8]
+    P --> F[federated.py<br/>FedAvg · FedBN · DP-SGD]
+    P --> Q[quality_gate.py<br/>linear probe]
+  end
+  subgraph Eval["ml/evaluate"]
+    A[analysis.py]
+    R[referral_rules.py]
+    H[heatmap_audit.py]
+  end
+  D1 & D2 & D3 --> P
+  T --> A & R & H
+  T & Q --> X[ml/export<br/>4 ONNX files + app_config.json]
+  R -->|thresholds, validation only| X
+  X --> M[models/] --> APP[android/<br/>Kotlin · ONNX Runtime]
 ```
 
 The grader is first trained on desktop-camera photos (EyePACS, APTOS, IDRiD), then on those together with
-**mBRSET**, a public set of retina photos from a handheld camera. It is compressed to INT8 and runs in ONNX Runtime.
+**mBRSET**, a public set of retina photos from a handheld camera. On the phone, each photo is cropped, checked for
+quality and matched to one camera style. The grades are averaged over both photos of an eye and their mirror images.
+
+## Repository structure
 
 ```
-ml/ayush/       models, Fourier adaptation, INT8, quality gate, metrics
-ml/train/       data preparation, training, federated learning
-ml/evaluate/    tests on mBRSET and other cameras
-ml/export/      builds the app's model files
-android/        the app: Kotlin, Jetpack Compose, CameraX
-models/         exported models go here (not in git)
+AyushDrishti/
+├── ml/                          training and testing, in Python
+│   ├── ayush/                   shared library
+│   │   ├── data.py              retina crop, datasets, balanced sampling
+│   │   ├── models.py            MobileNetV3-Small with the CORAL head
+│   │   ├── fda.py               Fourier domain adaptation
+│   │   ├── quant.py             INT8 compression
+│   │   ├── gate.py              photo quality check
+│   │   ├── gradcam.py           attention map
+│   │   └── metrics.py           QWK, AUC, thresholds, confidence intervals
+│   ├── train/                   1. prepare the data; train the grader, quality gate and federated models
+│   ├── evaluate/                2. test on mBRSET and on other cameras
+│   ├── export/                  3. build the model files for the app
+│   └── run_kaggle.py            runs any training job on a Kaggle GPU
+├── models/                      the exported model files go here (not in git)
+├── android/                     the app, in Kotlin
+│   └── app/src/main/java/org/ayushdrishti/
+│       ├── Pipeline.kt          one screening, from photo to decision
+│       ├── Preprocess.kt        the same retina crop as in training
+│       ├── Store.kt             saved screenings, kept on the phone
+│       ├── Texts.kt             all wording, in English and Hindi
+│       └── ui/                  screens, in Jetpack Compose
+└── docs/                        images for this page
 ```
 
 ## Results
