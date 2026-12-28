@@ -11,13 +11,26 @@ data use agreement restricts sharing, and the work is not published yet. Git ign
 | `explain.onnx` | 2.40 MB | closed-form Grad-CAM++ from `features` |
 | `app_config.json` | 2 KB | input size, thresholds, per-eye rule, grade names and actions |
 
-Make them from a finished `mixed` run and a finished `quality-gate` run (see the main README):
+## How to make them
+
+Train first with `ml/run_kaggle.py` (its header lists the jobs, their order and the private datasets they read) and
+download each finished job with `python ml/run_kaggle.py output <job>`. `ml/build/gradability.onnx` is an EfficientNet-B0
+trained on the EyeQ quality labels, exported with the outputs `probs` and `features`. Then, from the project root:
 
 ```bash
+# desktop-only baseline
+python ml/export/export_app.py ml/build/output/desktop-base/run ml/build/assets_desktop \
+    --manifest ml/build/output/prep/manifest.csv
+python ml/evaluate/desktop_baseline.py
+
+# quality gate
+python ml/evaluate/quality_gate.py
 python ml/export/export_gate.py
+
+# app models: export, measure the thresholds on the INT8 file itself, export again with them
+python ml/export/export_app.py ml/build/output/mixed/run models --gate-dir ml/build/results/gate
+python ml/evaluate/int8_model.py
+python ml/evaluate/referral_rules.py --int8
 python ml/export/export_app.py ml/build/output/mixed/run models \
     --gate-dir ml/build/results/gate --rules ml/build/results/rules_int8.json
 ```
-
-`rules_int8.json` holds thresholds measured on the INT8 model itself, so the first export runs without `--rules`,
-then `int8_model.py` and `referral_rules.py --int8` score it, and the second export adds the thresholds.
