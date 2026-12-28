@@ -136,6 +136,6 @@ cd android && ./gradlew :app:assembleDebug    # needs JDK 21, the Android SDK an
 
 <div align="center">
 <br>
-<sub><b>Sanchari Mouri · Debangshi Pramanik · Moumita Saha · Arunavo Chakraborty · Risit Ojha · Esha Choudhury</b><br>
+<sub><b>Sanchari Mouri · Debangshi Pramanik · Moumita Saha · Arunavo Chakraborty · Risit Ojha · Esha Choudhuri</b><br>
 CSE (AI), University of Engineering &amp; Management, Kolkata</sub>
 </div>
