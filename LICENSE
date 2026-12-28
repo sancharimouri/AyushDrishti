@@ -1,9 +1,14 @@
 Copyright (c) 2026 Sanchari Mouri, Debangshi Pramanik, Moumita Saha, Arunavo Chakraborty, Risit Ojha, Esha Choudhuri.
 All rights reserved.
 
-This repository accompanies research that has not been published yet. Until the authors replace this notice with an
-open-source licence, no permission is given to copy, modify, distribute or use the code, documentation or results,
-in whole or in part, except to view them. For permission, contact the authors.
+This repository accompanies research that has not been published yet. It is public for viewing only. Without the
+authors' written permission, no one may:
+
+- copy, modify, distribute or use the code, documentation or results, in whole or in part;
+- use, copy or share the AyushDrishti models, or train, retrain, fine-tune or distil any model from them;
+- use this code to train or reproduce the models.
+
+The trained models are not included and are not shared. For permission, contact the authors.
 
 Third-party parts keep their own licences: the Poppins and Noto Sans fonts (texts in
 android/app/src/main/assets/licenses/), the Gradle wrapper (Apache-2.0), and the two sample photographs from IDRiD

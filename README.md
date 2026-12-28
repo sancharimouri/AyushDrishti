@@ -132,7 +132,8 @@ cd android && ./gradlew :app:assembleDebug    # needs JDK 21, the Android SDK an
 [APTOS 2019](https://www.kaggle.com/c/aptos2019-blindness-detection) (competition terms), EyeQ quality labels, and IDRiD
 (Porwal et al., 2018, CC BY 4.0), the source of the retina photos on this page (banner cropped and toned).
 
-**Licence:** all rights reserved until the research is published; see [LICENSE](LICENSE).
+**Licence:** all rights reserved. The code is here to read; the trained models are not shared. Neither may be reused, trained
+or retrained without the authors' written permission; see [LICENSE](LICENSE).
 
 <div align="center">
 <br>
