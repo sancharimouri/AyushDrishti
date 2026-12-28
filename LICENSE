@@ -1,0 +1,10 @@
+Copyright (c) 2026 Sanchari Mouri, Debangshi Pramanik, Moumita Saha, Arunavo Chakraborty, Risit Ojha, Esha Choudhury.
+All rights reserved.
+
+This repository accompanies research that has not been published yet. Until the authors replace this notice with an
+open-source licence, no permission is given to copy, modify, distribute or use the code, documentation or results,
+in whole or in part, except to view them. For permission, contact the authors.
+
+Third-party parts keep their own licences: the Poppins and Noto Sans fonts (texts in
+android/app/src/main/assets/licenses/), the Gradle wrapper (Apache-2.0), and the two sample photographs from IDRiD
+(CC BY 4.0, android/app/src/main/assets/sample_fundus.jpg and example_good.jpg).

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-Android 8 fallback: cream disc with the logo's eye mark. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><solid android:color="@color/ic_launcher_background"/></shape></item>
+    <item android:drawable="@drawable/ic_launcher_mark"/>
+</layer-list>

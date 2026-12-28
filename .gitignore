@@ -1,0 +1,25 @@
+# trained models and data: never committed (licences, see models/README.md)
+/models/*
+!/models/README.md
+/data/
+/ml/build/
+*.onnx
+*.pt
+*.npy
+*.npz
+*.apk
+
+# secrets
+.env*
+kaggle.json
+
+# build output, caches
+__pycache__/
+*.pyc
+.venv/
+.gradle/
+.kotlin/
+.idea/
+local.properties
+/android/build/
+/android/app/build/
